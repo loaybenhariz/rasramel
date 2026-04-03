@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - حجز رأس الرمل VIP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .gold-text { color: #d4af37; }
+        .bg-vip { background-color: #1a1a1a; }
+        .sidebar { min-height: 100vh; }
+        .status-pending { background-color: #fef3c7; color: #92400e; }
+        .status-confirmed { background-color: #d1fae5; color: #065f46; }
+        .status-cancelled { background-color: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <div class="w-full md:w-64 bg-vip text-white sidebar p-6 flex flex-col">
+            <div class="text-2xl font-bold mb-10 text-center">رأس الرمل <span class="gold-text">VIP</span></div>
+            <nav class="space-y-4 flex-1">
+                <a href="#" class="block p-3 rounded-lg bg-gray-800 text-[#d4af37] flex items-center gap-3">
+                    <i class="fas fa-calendar-check"></i> إدارة الحجوزات
+                </a>
+                <!-- زر العودة للموقع الرئيسي -->
+                <a href="index.html" class="block p-3 rounded-lg hover:bg-gray-800 flex items-center gap-3 transition text-gray-300">
+                    <i class="fas fa-external-link-alt"></i> عرض الموقع الرئيسي
+                </a>
+                <div class="pt-4 border-t border-gray-800">
+                    <p class="text-xs text-gray-500 mb-4 px-3">الإحصائيات الحالية</p>
+                    <div class="px-3 py-2 bg-gray-800/50 rounded-lg mb-2">
+                        <span class="text-xs text-gray-400">إجمالي الطلبات:</span>
+                        <p id="stat-total" class="font-bold text-lg text-white">0</p>
+                    </div>
+                </div>
+            </nav>
+            <div class="mt-auto p-4 border border-gray-700 rounded-xl text-center">
+                <p class="text-xs text-gray-500 mb-2">حالة الخادم السحابي</p>
+                <div id="auth-status" class="text-xs text-yellow-500 font-bold italic">جاري الربط...</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-6 md:p-10">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">إدارة الحجوزات الملكية</h1>
+                    <p class="text-gray-500 mt-1">تابع وقم بتأكيد طلبات الـ VIP من هنا</p>
+                </div>
+                <div class="flex items-center gap-3 bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="w-10 h-10 rounded-full bg-[#d4af37] flex items-center justify-center text-white">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="ml-2">
+                        <p class="text-xs text-gray-400 leading-none">مدير النظام</p>
+                        <p class="font-bold text-sm leading-tight">Admin</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Bar -->
+            <div id="stats-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-r-4 border-blue-500 transition hover:shadow-md">
+                    <p class="text-gray-500 text-sm">بانتظار المراجعة</p>
+                    <p id="count-pending" class="text-3xl font-bold">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-r-4 border-green-500 transition hover:shadow-md">
+                    <p class="text-gray-500 text-sm">رحلات مؤكدة</p>
+                    <p id="count-confirmed" class="text-3xl font-bold">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-r-4 border-yellow-500 transition hover:shadow-md">
+                    <p class="text-gray-500 text-sm">الدخل الإجمالي المؤكد</p>
+                    <p id="total-revenue" class="text-3xl font-bold text-green-600">0 د.ت</p>
+                </div>
+            </div>
+
+            <!-- Booking Table -->
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b flex justify-between items-center bg-gray-50/50">
+                    <h3 class="font-bold text-xl text-gray-800">سجل الطلبات المباشر</h3>
+                    <span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded animate-pulse">مباشر الآن</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right">
+                        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                            <tr>
+                                <th class="p-4">تفاصيل العميل</th>
+                                <th class="p-4">موعد الرحلة</th>
+                                <th class="p-4">العدد</th>
+                                <th class="p-4">المبلغ</th>
+                                <th class="p-4">الحالة</th>
+                                <th class="p-4 text-center">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-table-body" class="divide-y text-sm">
+                            <tr>
+                                <td colspan="6" class="p-10 text-center text-gray-400 italic">
+                                    <i class="fas fa-circle-notch fa-spin ml-2"></i> جاري مزامنة البيانات السحابية...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ras-rmel-vip';
+
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                document.getElementById('auth-status').innerText = "متصل وقابل للاستقبال";
+                document.getElementById('auth-status').className = "text-xs text-green-500 font-bold";
+            } catch (error) {
+                document.getElementById('auth-status').innerText = "خطأ في الاتصال";
+                document.getElementById('auth-status').className = "text-xs text-red-500 font-bold";
+            }
+        };
+
+        initAuth();
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) loadBookings();
+        });
+
+        window.updateStatus = async (bookingId, newStatus) => {
+            if (!auth.currentUser) return;
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', bookingId);
+            try {
+                await updateDoc(docRef, { status: newStatus });
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        window.deleteBooking = async (bookingId) => {
+            if (!auth.currentUser) return;
+            if (!confirm("حذف هذا الحجز نهائياً؟")) return;
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', bookingId);
+            try {
+                await deleteDoc(docRef);
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        function loadBookings() {
+            const bookingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
+            
+            onSnapshot(bookingsCol, (snapshot) => {
+                const tableBody = document.getElementById('bookings-table-body');
+                tableBody.innerHTML = '';
+                
+                let totalRev = 0, pendingCount = 0, confirmedCount = 0, totalCount = 0;
+
+                if (snapshot.empty) {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="p-10 text-center text-gray-500">لا توجد طلبات جديدة حالياً</td></tr>';
+                }
+
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const id = doc.id;
+                    totalCount++;
+
+                    if (data.status === 'pending') pendingCount++;
+                    if (data.status === 'confirmed') {
+                        confirmedCount++;
+                        totalRev += parseFloat(data.totalPrice || 0);
+                    }
+
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-gray-50/80 transition cursor-default";
+                    
+                    let statusClass = data.status === 'pending' ? 'status-pending' : (data.status === 'confirmed' ? 'status-confirmed' : 'status-cancelled');
+                    let statusText = data.status === 'pending' ? 'انتظار' : (data.status === 'confirmed' ? 'مؤكد' : 'ملغى');
+
+                    row.innerHTML = `
+                        <td class="p-4 border-b">
+                            <div class="font-bold text-gray-800">${data.customerName || 'بدون اسم'}</div>
+                            <div class="text-xs text-gray-500 font-mono">${data.customerPhone || '-'}</div>
+                        </td>
+                        <td class="p-4 border-b text-gray-600">${data.travelDate || '-'}</td>
+                        <td class="p-4 border-b">
+                            <span class="bg-gray-100 px-2 py-1 rounded text-xs font-bold">${data.adults || 0} بالغ</span>
+                            <span class="bg-gray-100 px-2 py-1 rounded text-xs font-bold">${data.children || 0} طفل</span>
+                        </td>
+                        <td class="p-4 border-b font-bold text-blue-700">${data.totalPrice || 0} د.ت</td>
+                        <td class="p-4 border-b"><span class="${statusClass} px-3 py-1 rounded-full text-[10px] font-bold uppercase">${statusText}</span></td>
+                        <td class="p-4 border-b text-center">
+                            <div class="flex justify-center gap-2">
+                                ${data.status !== 'confirmed' ? `<button onclick="updateStatus('${id}', 'confirmed')" class="w-8 h-8 flex items-center justify-center bg-green-50 text-green-600 rounded-full hover:bg-green-600 hover:text-white transition shadow-sm"><i class="fas fa-check text-xs"></i></button>` : ''}
+                                <button onclick="updateStatus('${id}', 'cancelled')" class="w-8 h-8 flex items-center justify-center bg-red-50 text-red-400 rounded-full hover:bg-red-500 hover:text-white transition shadow-sm"><i class="fas fa-ban text-xs"></i></button>
+                                <button onclick="deleteBooking('${id}')" class="w-8 h-8 flex items-center justify-center bg-gray-50 text-gray-400 rounded-full hover:bg-gray-200 transition shadow-sm"><i class="fas fa-trash text-xs"></i></button>
+                                <a href="https://wa.me/${data.customerPhone?.replace(/\D/g, '')}" target="_blank" class="w-8 h-8 flex items-center justify-center bg-green-500 text-white rounded-full hover:bg-green-600 transition shadow-sm"><i class="fab fa-whatsapp text-xs"></i></a>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+
+                document.getElementById('count-pending').innerText = pendingCount;
+                document.getElementById('count-confirmed').innerText = confirmedCount;
+                document.getElementById('total-revenue').innerText = totalRev + " د.ت";
+                document.getElementById('stat-total').innerText = totalCount;
+
+            }, (error) => {
+                console.error("Firestore Error:", error);
+            });
+        }
+    </script>
+</body>
+</html>
